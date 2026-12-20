@@ -1,24 +1,10 @@
-import { useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, ExternalLink, Github, CheckCircle2, Sparkles } from 'lucide-react';
+import { X, ExternalLink, Github, CheckCircle2, Sparkles, ImageOff } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
+import { ProjectData, getLocalizedText } from '../data/projectsData';
 
-export interface ProjectData {
-  title: string;
-  description: string;
-  image: string;
-  tags: string[];
-  link: string;
-  github: string;
-  highlights?: {
-    en: string[];
-    id: string[];
-  };
-  role?: {
-    en: string;
-    id: string;
-  };
-}
+export type { ProjectData };
 
 interface ProjectModalProps {
   project: ProjectData | null;
@@ -27,6 +13,11 @@ interface ProjectModalProps {
 
 export default function ProjectModal({ project, onClose }: ProjectModalProps) {
   const { language, t } = useApp();
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [project?.image]);
 
   // Handle ESC key
   useEffect(() => {
@@ -74,12 +65,20 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
           >
             {/* Header Image with Gradient */}
             <div className="relative aspect-video w-full overflow-hidden bg-zinc-100 dark:bg-zinc-800">
-              <img
-                src={project.image}
-                alt={project.title}
-                className="w-full h-full object-cover"
-                referrerPolicy="no-referrer"
-              />
+              {imgError ? (
+                <div className="w-full h-full flex flex-col items-center justify-center bg-zinc-200 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400">
+                  <ImageOff size={32} className="mb-2 opacity-60" />
+                  <span className="text-sm font-medium">{project.title}</span>
+                </div>
+              ) : (
+                <img
+                  src={project.image}
+                  alt={project.title}
+                  className="w-full h-full object-cover object-top"
+                  referrerPolicy="no-referrer"
+                  onError={() => setImgError(true)}
+                />
+              )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
 
               {/* Close Button */}
@@ -118,7 +117,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                   {language === 'id' ? 'Tentang Proyek' : 'About the Project'}
                 </h4>
                 <p className="text-sm sm:text-base text-zinc-700 dark:text-zinc-300 leading-relaxed">
-                  {project.description}
+                  {getLocalizedText(project.description, language)}
                 </p>
               </div>
 
@@ -173,15 +172,17 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
               </button>
 
               <div className="flex items-center gap-2.5 w-full sm:w-auto">
-                <a
-                  href={project.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-white/10 hover:bg-zinc-100 dark:hover:bg-white/5 text-zinc-800 dark:text-zinc-200 text-sm font-medium transition-colors"
-                >
-                  <Github size={16} />
-                  <span>{t.projects.viewCode}</span>
-                </a>
+                {project.github && (
+                  <a
+                    href={project.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-white/10 hover:bg-zinc-100 dark:hover:bg-white/5 text-zinc-800 dark:text-zinc-200 text-sm font-medium transition-colors"
+                  >
+                    <Github size={16} />
+                    <span>{t.projects.viewCode}</span>
+                  </a>
+                )}
                 <a
                   href={project.link}
                   target="_blank"
