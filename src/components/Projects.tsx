@@ -1,83 +1,9 @@
 import { useState, MouseEvent } from 'react';
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react';
-import { ExternalLink, Github, Eye } from 'lucide-react';
+import { ExternalLink, Github, Eye, ImageOff } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
-import ProjectModal, { ProjectData } from './ProjectModal';
-
-const projects: ProjectData[] = [
-  {
-    title: "SORA - Sobat Rantau",
-    description: "SORA (Sobat Rantau) is a modern web application crafted to support mental health, habit tracking, and daily productivity for students living away from home.",
-    image: "/img/SORA.png",
-    tags: ["React", "Tailwind", "Vite"],
-    link: "https://sora-sobat-rantau.vercel.app/",
-    github: "https://github.com/JarsXen/SORA---SOBAT-RANTAU.git",
-    role: {
-      en: "Frontend & UI/UX Developer",
-      id: "Frontend & UI/UX Developer",
-    },
-    highlights: {
-      en: [
-        "Interactive mood and productivity tracking tailored for university students",
-        "Responsive, component-driven layout built with React and Tailwind CSS",
-        "Empathetic, user-centered interface design with low cognitive friction",
-      ],
-      id: [
-        "Pelacak mood dan produktivitas harian yang disesuaikan untuk mahasiswa rantau",
-        "Tata letak responsif berbasis komponen menggunakan React dan Tailwind CSS",
-        "Desain antarmuka yang empatik dan ramah pengguna dengan friksi visual minimal",
-      ],
-    },
-  },
-  {
-    title: "EcoDigital Nusantara",
-    description: "An environmental education and sustainability web platform built for Technoversary 25, raising ecological awareness through interactive storytelling and clean digital design.",
-    image: "/img/EcoDigital.png",
-    tags: ["React", "Tailwind", "Vite"],
-    link: "https://ecodigitalnusantara.vercel.app/",
-    github: "https://github.com/JarsXen/webdesign_FAR-TEAM_technoversary25.git",
-    role: {
-      en: "FAR TEAM Competition Project",
-      id: "Proyek Kompetisi FAR TEAM",
-    },
-    highlights: {
-      en: [
-        "Developed for the Technoversary 25 national web design competition",
-        "Interactive digital sustainability awareness modules with modern typography",
-        "Optimized client-side rendering and fluid responsive layout",
-      ],
-      id: [
-        "Dikembangkan untuk kompetisi nasional web design Technoversary 25",
-        "Modul edukasi keberlanjutan digital interaktif dengan tipografi modern",
-        "Rendering client-side teroptimasi dengan tata letak responsif yang mulus",
-      ],
-    },
-  },
-  {
-    title: "JumpaUMKM",
-    description: "The MSME Directory is a web application developed by FAR TEAM for a technology competition, helping local communities find, explore, and support micro-businesses with ease.",
-    image: "/img/UMKM.png",
-    tags: ["React", "Tailwind", "Vite"],
-    link: "https://farteam-umkm-app.vercel.app/",
-    github: "https://github.com/JarsXen/FAR-TEAM---UMKM-APP.git",
-    role: {
-      en: "Fullstack / Frontend Engineer",
-      id: "Fullstack / Frontend Engineer",
-    },
-    highlights: {
-      en: [
-        "Local business directory with fast search and category filtering",
-        "Mobile-first responsive cards and clean location exploration",
-        "Collaborative development as part of the FAR TEAM competition lineup",
-      ],
-      id: [
-        "Direktori bisnis lokal dengan pencarian cepat dan penyaringan kategori",
-        "Kartu responsif mobile-first untuk kemudahan eksplorasi lokasi usaha",
-        "Pengembangan kolaboratif sebagai bagian dari rangkaian kompetisi FAR TEAM",
-      ],
-    },
-  }
-];
+import ProjectModal from './ProjectModal';
+import { PROJECTS, ProjectData, getLocalizedText } from '../data/projectsData';
 
 export default function Projects() {
   const { t } = useApp();
@@ -101,10 +27,10 @@ export default function Projects() {
           </p>
         </motion.div>
 
-        <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-3">
-          {projects.map((project, index) => (
+        <div className="grid gap-8 md:grid-cols-2 max-w-5xl mx-auto">
+          {PROJECTS.map((project, index) => (
             <ProjectCard
-              key={index}
+              key={project.title}
               project={project}
               index={index}
               onSelect={() => setSelectedProject(project)}
@@ -148,7 +74,8 @@ interface ProjectCardProps {
 }
 
 function ProjectCard({ project, index, onSelect }: ProjectCardProps) {
-  const { t } = useApp();
+  const { language, t } = useApp();
+  const [imgError, setImgError] = useState(false);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
 
@@ -192,17 +119,25 @@ function ProjectCard({ project, index, onSelect }: ProjectCardProps) {
       className="group relative rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/5 hover:border-indigo-500/40 dark:hover:border-indigo-500/40 transition-all cursor-pointer shadow-sm hover:shadow-xl hover:shadow-indigo-500/5 transform-gpu"
     >
       <div className="rounded-2xl overflow-hidden bg-white dark:bg-zinc-900 h-full flex flex-col">
-        <div className="aspect-video overflow-hidden relative">
-          <img 
-            src={project.image} 
-            alt={project.title}
-            width={600}
-            height={338}
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-            referrerPolicy="no-referrer"
-            loading="lazy"
-            decoding="async"
-          />
+        <div className="aspect-video overflow-hidden relative bg-zinc-100 dark:bg-zinc-800">
+          {imgError ? (
+            <div className="w-full h-full flex flex-col items-center justify-center text-zinc-500 dark:text-zinc-400">
+              <ImageOff size={28} className="mb-1.5 opacity-60" />
+              <span className="text-xs font-medium">{project.title}</span>
+            </div>
+          ) : (
+            <img
+              src={project.image}
+              alt={project.title}
+              width={600}
+              height={338}
+              className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-110"
+              referrerPolicy="no-referrer"
+              loading="lazy"
+              decoding="async"
+              onError={() => setImgError(true)}
+            />
+          )}
 
           {/* Quick Preview Badge overlay */}
           <div className="absolute top-3 left-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
@@ -233,26 +168,33 @@ function ProjectCard({ project, index, onSelect }: ProjectCardProps) {
             >
               <ExternalLink size={18} />
             </a>
-            <a 
-              href={project.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-3 bg-zinc-800 text-white rounded-full hover:scale-110 transition-transform shadow-md border border-white/20"
-              title={t.projects.viewCode}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <Github size={18} />
-            </a>
+            {project.github && (
+              <a
+                href={project.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-3 bg-zinc-800 text-white rounded-full hover:scale-110 transition-transform shadow-md border border-white/20"
+                title={t.projects.viewCode}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <Github size={18} />
+              </a>
+            )}
           </div>
         </div>
 
         <div className="p-6 flex-1 flex flex-col justify-between">
           <div>
+            {project.role && (
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-1.5 font-medium">
+                {project.role[language]}
+              </p>
+            )}
             <h3 className="text-xl font-bold mb-2 text-zinc-900 dark:text-white group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition-colors">
               {project.title}
             </h3>
             <p className="text-zinc-600 dark:text-zinc-400 text-sm mb-4 line-clamp-2 leading-relaxed">
-              {project.description}
+              {getLocalizedText(project.description, language)}
             </p>
           </div>
           <div className="flex flex-wrap gap-2 pt-2 border-t border-zinc-100 dark:border-white/5">
