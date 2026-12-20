@@ -27,48 +27,9 @@ import {
 } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
 import { ALL_CERTIFICATES, CertificateItem } from '../data/certificatesData';
+import { PROJECTS, getLocalizedText } from '../data/projectsData';
 
 const AUTO_PLAY_INTERVAL = 9000; // 9 seconds per slide
-
-interface ProjectData {
-  title: string;
-  role: string;
-  desc: string;
-  image: string;
-  tags: string[];
-  link: string;
-  github: string;
-}
-
-const REAL_PROJECTS: ProjectData[] = [
-  {
-    title: 'SORA - Sobat Rantau',
-    role: 'Frontend & UI/UX Developer',
-    desc: 'Aplikasi web modern pendukung kesehatan mental, pelacak kebiasaan, dan produktivitas harian mahasiswa rantau dengan antarmuka yang empatik dan intuitif.',
-    image: '/img/SORA.png',
-    tags: ['React', 'Tailwind', 'Vite'],
-    link: 'https://sora-sobat-rantau.vercel.app/',
-    github: 'https://github.com/JarsXen/SORA---SOBAT-RANTAU.git',
-  },
-  {
-    title: 'EcoDigital Nusantara',
-    role: 'Proyek Kompetisi FAR TEAM',
-    desc: 'Platform edukasi lingkungan dan keberlanjutan digital untuk kompetisi nasional Technoversary 25 melalui modul interaktif dan desain modern.',
-    image: '/img/EcoDigital.png',
-    tags: ['React', 'Tailwind', 'Vite'],
-    link: 'https://ecodigitalnusantara.vercel.app/',
-    github: 'https://github.com/JarsXen/webdesign_FAR-TEAM_technoversary25.git',
-  },
-  {
-    title: 'JumpaUMKM',
-    role: 'Fullstack / Frontend Engineer',
-    desc: 'Direktori digital UMKM untuk memajukan, mempromosikan, dan menghubungkan pelaku usaha mikro lokal dengan pencarian cepat dan kategori terstruktur.',
-    image: '/img/UMKM.png',
-    tags: ['React', 'Tailwind', 'Vite'],
-    link: 'https://farteam-umkm-app.vercel.app/',
-    github: 'https://github.com/JarsXen/FAR-TEAM---UMKM-APP.git',
-  },
-];
 
 const slideTransition = {
   enter: (direction: number) => ({
@@ -637,10 +598,11 @@ function SlideSkills({ language, t }: { language: string; t: any }) {
   );
 }
 
-/** Slide 4: Real Projects (Exact Match with Projects.tsx) */
+/** Slide 4: Real Projects (Synced with Projects.tsx) */
 function SlideProjects({ language, t }: { language: string; t: any }) {
   const [selectedIdx, setSelectedIdx] = useState<number>(0);
-  const activeProj = REAL_PROJECTS[selectedIdx];
+  const activeProj = PROJECTS[selectedIdx] ?? PROJECTS[0];
+  const lang = language === 'id' ? 'id' : 'en';
 
   return (
     <div className="w-full max-w-5xl">
@@ -654,11 +616,11 @@ function SlideProjects({ language, t }: { language: string; t: any }) {
 
         {/* Project Selector Pills */}
         <div className="flex items-center gap-1.5 p-1 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-white/10">
-          {REAL_PROJECTS.map((p, idx) => (
+          {PROJECTS.map((p, idx) => (
             <button
               key={p.title}
               onClick={() => setSelectedIdx(idx)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 selectedIdx === idx
                   ? 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white font-bold shadow-xs'
                   : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
@@ -678,21 +640,24 @@ function SlideProjects({ language, t }: { language: string; t: any }) {
             src={activeProj.image}
             alt={activeProj.title}
             className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+            referrerPolicy="no-referrer"
           />
         </div>
 
         {/* Project Details */}
         <div className="flex flex-col justify-between h-full">
           <div>
-            <div
-              className="text-xs font-mono font-semibold mb-2"
-              style={{ color: 'var(--accent-color, #6366f1)' }}
-            >
-              {activeProj.role}
-            </div>
+            {activeProj.role && (
+              <div
+                className="text-xs font-mono font-semibold mb-2"
+                style={{ color: 'var(--accent-color, #6366f1)' }}
+              >
+                {activeProj.role[lang]}
+              </div>
+            )}
             <h3 className="text-2xl font-bold mb-3">{activeProj.title}</h3>
             <p className="text-zinc-600 dark:text-zinc-300 text-sm leading-relaxed mb-6">
-              {activeProj.desc}
+              {getLocalizedText(activeProj.description, lang)}
             </p>
 
             <div className="flex flex-wrap gap-2 mb-6">
@@ -717,15 +682,17 @@ function SlideProjects({ language, t }: { language: string; t: any }) {
               <span>{t.projects.viewLive}</span>
               <ExternalLink size={13} />
             </a>
-            <a
-              href={activeProj.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-white/10 transition-colors inline-flex items-center gap-1.5"
-            >
-              <Github size={14} />
-              <span>{t.projects.viewCode}</span>
-            </a>
+            {activeProj.github && (
+              <a
+                href={activeProj.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-white/10 transition-colors inline-flex items-center gap-1.5"
+              >
+                <Github size={14} />
+                <span>{t.projects.viewCode}</span>
+              </a>
+            )}
           </div>
         </div>
       </div>
